@@ -71,21 +71,26 @@ def create_key(session: Session) -> None:
     print("  b. Masukkan p, q, e")
     print("  c. Buat kunci acak (16/32/64/128 bit)")
     choice = ask("Pilih cara: ").strip().lower()
+    auto_e = False
     if choice == "a":
         key = rsa.make_key(43, 59, 13)
     elif choice == "b":
         p, q = int(ask("Masukkan p: ")), int(ask("Masukkan q: "))
-        raw_e = ask("Masukkan e (kosong untuk memilih acak): ").strip()
+        raw_e = ask("Masukkan e (kosong = pilih otomatis): ").strip()
         key = rsa.make_key(p, q, int(raw_e) if raw_e else None)
+        auto_e = not raw_e
     elif choice == "c":
         bits = int(ask("Panjang kunci (16/32/64/128): "))
         if bits not in (16, 32, 64, 128):
             raise ValueError("Pilih panjang 16, 32, 64, atau 128 bit.")
         key = rsa.generate_key(bits)
+        auto_e = True
     else:
         raise ValueError("Pilihan pembuatan kunci tidak dikenal.")
     session.key = key
     show_key(key)
+    if auto_e:
+        print("e dipilih otomatis: coba 65537, 257, 17, 5, 3, lalu ganjil terkecil yang koprima dengan phi(n)")
     if ask("Tampilkan langkah mencari d? (y/n): ").strip().lower() == "y":
         if key.n < 10**9:
             trace: list[str] = []

@@ -33,7 +33,7 @@ def _choose_e(phi: int) -> int:
     raise ValueError("Tidak ditemukan eksponen publik yang valid.")
 
 
-# membuat kunci dari dua prima p dan q; e dipilih acak jika tidak diberikan
+# membuat kunci dari dua prima p dan q; e dipilih otomatis oleh _choose_e jika tidak diberikan
 def make_key(p: int, q: int, e: int | None = None) -> RSAKey:
     if not is_probable_prime(p):
         raise ValueError(f"p = {p} bukan bilangan prima.")
