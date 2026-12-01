@@ -172,9 +172,18 @@ def signature(session: Session) -> None:
         signed = rsa.parse_blocks(ask("Masukkan blok tanda tangan: "))
         recovered = rsa.verify_blocks(signed, key.e, key.n)
         message_length = message_length_for(session, key, signed)
-        print(f"Pesan terverifikasi: {rsa.rosen_decode(recovered, width, message_length)}")
+        verified = rsa.rosen_decode(recovered, width, message_length)
+        print(f"Pesan terverifikasi: {verified}")
         if message_length is None:
             print("Catatan: tanpa panjang asli, huruf X pengisi mungkin masih terlihat di akhir pesan.")
+        expected = rsa.rosen_clean_letters(ask("Pesan asli yang diharapkan (kosong untuk lewati): "))
+        if expected:
+            # tanpa panjang asli, bandingkan blok agar huruf X pengisi tidak membuat hasil salah
+            if message_length is None:
+                cocok = rsa.rosen_encode(expected, key.n)[0] == recovered
+            else:
+                cocok = expected == verified
+            print(f"Tanda tangan valid: {'ya' if cocok else 'tidak'}")
     elif choice == "c":
         text = ask("Masukkan pesan: ")
         blocks, _ = rsa.rosen_encode(text, key.n)
