@@ -176,7 +176,7 @@ def signature(session: Session) -> None:
         signed = rsa.sign_blocks(blocks, key.d, key.n)
         message_length = len(rsa.rosen_clean_letters(text))
         altered = signed[:]
-        altered[0] = altered[0] + 1 if altered[0] % 10 != 9 else altered[0] - 1
+        altered[0] = (signed[0] + 1) % key.n         # selalu berbeda dari aslinya dan tetap di bawah n
         recovered = rsa.verify_blocks(altered, key.e, key.n)
         print(f"Tanda tangan asli: {rsa.format_blocks(signed, len(str(key.n)))}")
         print(f"Tanda tangan diubah: {rsa.format_blocks(altered, len(str(key.n)))}")
@@ -185,7 +185,8 @@ def signature(session: Session) -> None:
         except ValueError:
             result = "hasil bukan pesan huruf yang valid"
         print(f"Hasil verifikasi: {result}")
-        print("Tanda tangan cocok: tidak")
+        cocok = recovered == blocks
+        print(f"Tanda tangan cocok: {'ya' if cocok else 'tidak'}")
     else:
         raise ValueError("Pilihan tanda tangan tidak dikenal.")
 
