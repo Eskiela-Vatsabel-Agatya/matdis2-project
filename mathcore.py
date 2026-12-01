@@ -49,6 +49,7 @@ def mod_inverse(a: int, m: int, log: list | None = None) -> int:
 
 
 # menghitung base^exp mod mod dengan square-and-multiply, membaca bit eksponen dari kiri
+# ini varian kiri-ke-kanan; slide kuliah (Rosen 4.2) memakai varian kanan-ke-kiri, hasilnya sama
 def mod_pow(base: int, exp: int, mod: int, log: list | None = None) -> int:
     if mod < 1:
         raise ValueError("Modulus harus bilangan bulat positif.")
